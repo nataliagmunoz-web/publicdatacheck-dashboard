@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PublicDataCheck 2024 Instagram Analytics Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            border-radius: 12px;
+            padding: 40px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #667eea;
+        }
+
+        header h1 {
+            color: #1a1a1a;
+            font-size: 32px;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        header p {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #764ba2;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+            border-top: 4px solid #667eea;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .metric-card.accent1 {
+            border-top-color: #667eea;
+        }
+
+        .metric-card.accent2 {
+            border-top-color: #764ba2;
+        }
+
+        .metric-card.accent3 {
+            border-top-color: #f093fb;
+        }
+
+        .metric-card.accent4 {
+            border-top-color: #4facfe;
+        }
+
+        .metric-label {
+            color: #666;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .metric-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 5px;
+        }
+
+        .metric-description {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+            margin-bottom: 10px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .insights-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+            margin-bottom: 30px;
+        }
+
+        .insights-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .insight-item {
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .insight-item.highlight2 {
+            border-left-color: #764ba2;
+        }
+
+        .insight-item.highlight3 {
+            border-left-color: #f093fb;
+        }
+
+        .insight-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #999;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .insight-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 5px;
+        }
+
+        .insight-description {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .viral-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+            margin-bottom: 30px;
+        }
+
+        .viral-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .viral-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .viral-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            padding: 20px;
+            color: white;
+            text-align: center;
+        }
+
+        .viral-number {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .viral-label {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        footer {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 12px;
+            margin-top: 40px;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 24px;
+            }
+
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            body {
+                padding: 10px;
+            }
+
+            header {
+                padding: 20px 15px;
+            }
+
+            .chart-container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>PublicDataCheck.com 2024</h1>
+            <p>Instagram Content Performance Analysis</p>
+            <p class="subtitle">Social Media Coordination & Content Strategy Results</p>
+        </header>
+
+        <!-- Key Metrics -->
+        <div class="metrics-grid">
+            <div class="metric-card accent1">
+                <div class="metric-label">Total Posts</div>
+                <div class="metric-value">263</div>
+                <div class="metric-description">Instagram posts throughout 2024</div>
+            </div>
+            <div class="metric-card accent2">
+                <div class="metric-label">Total Reach</div>
+                <div class="metric-value">2.25M</div>
+                <div class="metric-description">Audience reach across all posts</div>
+            </div>
+            <div class="metric-card accent3">
+                <div class="metric-label">Total Views</div>
+                <div class="metric-value">3.65M</div>
+                <div class="metric-description">Video views and impressions</div>
+            </div>
+            <div class="metric-card accent4">
+                <div class="metric-label">Engagement Rate</div>
+                <div class="metric-value">8.81%</div>
+                <div class="metric-description">Average engagement per post</div>
+            </div>
+        </div>
+
+        <!-- Viral Performance -->
+        <div class="viral-section">
+            <div class="viral-title">🚀 Viral Video Performance</div>
+            <div class="viral-grid">
+                <div class="viral-card">
+                    <div class="viral-number">5</div>
+                    <div class="viral-label">Videos with 100K+ Views</div>
+                </div>
+                <div class="viral-card">
+                    <div class="viral-number">7+</div>
+                    <div class="viral-label">Videos with 50K-100K Views</div>
+                </div>
+                <div class="viral-card">
+                    <div class="viral-number">4,821</div>
+                    <div class="viral-label">Avg Views (Remaining Videos)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-grid">
+            <div class="chart-container">
+                <div class="chart-title">Monthly Performance Trend</div>
+                <div class="chart-wrapper">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-title">Content Type Performance</div>
+                <div class="chart-wrapper">
+                    <canvas id="contentTypeChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container full-width">
+                <div class="chart-title">Engagement Breakdown</div>
+                <div class="chart-wrapper" style="height: 250px;">
+                    <canvas id="engagementChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Insights Section -->
+        <div class="insights-section">
+            <div class="insights-title">Key Insights & Findings</div>
+            <div class="insights-grid">
+                <div class="insight-item">
+                    <div class="insight-label">Format Dominance</div>
+                    <div class="insight-value">9,000x Avg Reach</div>
+                    <div class="insight-description">IG Reels achieved 9,000 average reach per post compared to 520 for carousels, demonstrating platform preference for short-form video</div>
+                </div>
+                <div class="insight-item highlight2">
+                    <div class="insight-label">Peak Performance</div>
+                    <div class="insight-value">October 2024</div>
+                    <div class="insight-description">October achieved the highest monthly reach with 586K, indicating strong content resonance during this period</div>
+                </div>
+                <div class="insight-item highlight3">
+                    <div class="insight-label">Engagement Quality</div>
+                    <div class="insight-value">89% Likes</div>
+                    <div class="insight-description">Strong organic reach potential with 89% of engagement from likes and 8% from shares, showing highly shareable content</div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>PublicDataCheck.com 2024 Instagram Analytics | Data Period: December 31, 2023 – December 30, 2024</p>
+            <p style="margin-top: 10px;">This dashboard showcases social media coordination, content strategy, and performance optimization results</p>
+        </footer>
+    </div>
+
+    <script>
+        // Monthly Performance Chart
+        const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+        new Chart(monthlyCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [
+                    {
+                        label: 'Reach',
+                        data: [150000, 180000, 160000, 200000, 220000, 210000, 195000, 205000, 215000, 586000, 95000, 85000],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#667eea',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    },
+                    {
+                        label: 'Views',
+                        data: [280000, 320000, 290000, 380000, 420000, 390000, 350000, 380000, 410000, 950000, 150000, 130000],
+                        borderColor: '#764ba2',
+                        backgroundColor: 'rgba(118, 75, 162, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#764ba2',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: {
+                            font: { size: 12, weight: '600' },
+                            padding: 15,
+                            usePointStyle: true
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Count',
+                            font: { weight: '600' }
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Content Type Performance Chart
+        const contentTypeCtx = document.getElementById('contentTypeChart').getContext('2d');
+        new Chart(contentTypeCtx, {
+            type: 'bar',
+            data: {
+                labels: ['IG Reels', 'Carousels', 'Static Images'],
+                datasets: [
+                    {
+                        label: 'Avg Reach',
+                        data: [9000, 520, 350],
+                        backgroundColor: '#667eea',
+                        borderRadius: 6,
+                        borderSkipped: false
+                    },
+                    {
+                        label: 'Avg Engagement',
+                        data: [850, 45, 20],
+                        backgroundColor: '#764ba2',
+                        borderRadius: 6,
+                        borderSkipped: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: {
+                            font: { size: 12, weight: '600' },
+                            padding: 15,
+                            usePointStyle: true
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Count',
+                            font: { weight: '600' }
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Engagement Breakdown Chart
+        const engagementCtx = document.getElementById('engagementChart').getContext('2d');
+        new Chart(engagementCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Likes (89%)', 'Shares (8%)', 'Comments (2%)', 'Saves (1%)'],
+                datasets: [{
+                    data: [172000, 15400, 3900, 1900],
+                    backgroundColor: [
+                        '#667eea',
+                        '#764ba2',
+                        '#f093fb',
+                        '#4facfe'
+                    ],
+                    borderColor: '#fff',
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'right',
+                        labels: {
+                            font: { size: 12, weight: '600' },
+                            padding: 20,
+                            usePointStyle: true
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
